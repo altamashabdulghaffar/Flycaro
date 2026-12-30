@@ -1,0 +1,40 @@
+{
+  "id": "./app.html",
+  "name": "FlyCaro",
+  "short_name": "FlyCaro",
+  "description": "Book a ride or drive with FlyCaro.",
+  "lang": "en",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#150c39",
+  "theme_color": "#150c39",
+  "categories": [
+    "travel",
+    "navigation"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon-192.png?v=3",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png?v=3",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "FlyCaro Passenger",
+      "url": "./app.html?role=passenger"
+    },
+    {
+      "name": "FlyCaro Driver",
+      "url": "./app.html?role=driver"
+    }
+  ]
+}

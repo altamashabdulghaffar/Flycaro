@@ -1,0 +1,13 @@
+# live app data (real users' names and phone numbers) — never commit it
+data/
+google-client-id.txt
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+.env.*
+!.env.example
+*.zip
+.work/
