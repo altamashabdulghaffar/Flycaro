@@ -1,0 +1,5 @@
+.connection-note{display:none}
+.disconnected .connection-note{display:block;position:fixed;z-index:100000;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;padding:7px 14px;background:#692029;color:#fff;border-radius:0 0 14px 14px;font:600 13px/1.5 system-ui;pointer-events:none}
+.map:not(.fm)::after{content:"Map unavailable · distances are estimates";position:absolute;inset:auto 6px 6px;z-index:3;text-align:center;padding:5px;border-radius:8px;background:#211730ea;color:white;font:500 12px/1.3 system-ui;pointer-events:none}
+:lang(ur) .map:not(.fm)::after{content:"نقشہ دستیاب نہیں، فاصلہ تخمینہ ہے"}
+[data-install][hidden]{display:none!important}
