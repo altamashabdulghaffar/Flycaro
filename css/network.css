@@ -1,0 +1,17 @@
+.connection-note{display:none}
+.disconnected .connection-note{display:block;position:fixed;z-index:100000;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;padding:7px 14px;background:#692029;color:#fff;border-radius:0 0 14px 14px;font:600 13px/1.5 system-ui;pointer-events:none}
+.map:not(.fm)::after{content:"Map unavailable · distances are estimates";position:absolute;inset:auto 6px 6px;z-index:3;text-align:center;padding:5px;border-radius:8px;background:#211730ea;color:white;font:500 12px/1.3 system-ui;pointer-events:none}
+:lang(ur) .map:not(.fm)::after{content:"نقشہ دستیاب نہیں، فاصلہ تخمینہ ہے"}
+[data-install][hidden]{display:none!important}
+
+.fc-practice{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 8px;height:38px;background:#241249;color:#e0d4ff;font:600 12px system-ui;position:relative;z-index:22}
+.fc-practice a{color:white;text-decoration:underline}
+.fc-practice button{padding:5px 12px;border:0;background:#7b3cf0;color:white;border-radius:20px;cursor:pointer;font:inherit}
+.fc-practice~#stage{height:calc(100% - 38px)}
+@media(max-width:365px){.fc-practice span{display:none}}
+
+fc-alerts{display:block;padding:14px;margin:10px 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:14px;line-height:1.5}
+fc-alerts [role=status],fc-alerts small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+fc-alerts div:last-of-type{display:flex;flex-wrap:wrap;gap:8px}
+fc-alerts button.btn{width:auto;min-height:40px;min-width:70px;margin-top:10px;padding-inline:14px;font-size:13px}
+fc-alerts button[data-alert=off]{background:var(--surface2);color:var(--ink,var(--text));border:1px solid var(--line)}
