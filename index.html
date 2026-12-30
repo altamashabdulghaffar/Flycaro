@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlyCaro · Practice ride</title><meta name="theme-color" content="#120d1e">
+<link rel="icon" href="assets/icon-64.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#291546,transparent 65%),#0e0a16;color:#faf7ff;font:16px/1.55 system-ui,sans-serif;min-height:100vh}main{max-width:880px;margin:auto;padding:clamp(16px,4vw,44px)}
+header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-size:23px;font-weight:800;letter-spacing:-1px}header img{width:46px;border-radius:14px}small{color:#cbb6ff;letter-spacing:1.5px;text-transform:uppercase;font-size:11px}header small{margin-left:auto}
+section{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 20px;padding:clamp(20px,4vw,34px);background:linear-gradient(120deg,#3b1a8c,#793af0);border-radius:28px}
+h1{font-size:clamp(29px,5vw,45px);line-height:1.08;letter-spacing:-1.6px;margin:0 0 14px}p{margin:0;color:#d1c9e3}section p{color:#f4edff;max-width:52%}section img{width:46%;position:absolute;right:0;bottom:-10%;z-index:-1}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}a{color:#cfb9ff}nav a{background:#20192e;border:1px solid #3d3253;padding:19px;border-radius:19px;color:white;text-decoration:none}nav a:hover,nav a:focus-visible{border-color:#bc94ff;background:#312147}nav small{display:block;font-weight:700}strong{font-size:20px;display:block;margin:4px 0 10px}nav p,footer,p.note{font-size:14px}.note{margin:20px 0}footer{justify-content:space-between;border-top:1px solid #382b49;padding-top:18px}button{color:#d7cceb;background:transparent;border:1px solid #504361;border-radius:20px;padding:9px 15px;cursor:pointer}#status{font-size:13px;margin-top:10px}
+@media(max-width:680px){nav{grid-template-columns:1fr}nav a{padding:14px 18px}strong{margin:0 0 4px}section{padding-bottom:118px}section img{width:230px;bottom:-26px;right:calc(50% - 115px)}section p{max-width:none;font-size:14px}}
+</style></head>
+<body><main>
+<header><img src="assets/icon-192.png" alt="">FlyCaro<small>Practice mode</small></header>
+<section><h1>Try a cash ride</h1><p>Open all three roles in separate tabs of this browser. Your test ride stays on this device.</p><img src="assets/ac.webp" alt=""></section>
+<nav>
+<a href="app.html?role=driver" target="_blank" rel="noopener"><small>01 · Go online</small><strong>Driver ↗</strong><p>Tap Go online. Return here to open the passenger tab.</p></a>
+<a href="app.html?role=passenger" target="_blank" rel="noopener"><small>02 · Request</small><strong>Passenger ↗</strong><p>Tap Test ride for Gulshan to Clifton. Accept the driver's offer.</p></a>
+<a href="admin.html" target="_blank" rel="noopener"><small>03 · Monitor</small><strong>Admin ↗</strong><p>Check Rides and Payments as you complete the trip.</p></a>
+</nav>
+<p class="note">In the driver tab, send an offer, mark arrival and enter the passenger’s trip PIN. Finish the ride to see the fare. Switch back to each tab for updates.</p>
+<p class="note">Fictional profiles and locations only. No live dispatch, SMS, payments or emergency response. Do not enter personal details or upload documents.</p>
+<p class="note">For two phones, use a private Codespace. Run <code>npm ci --ignore-scripts</code> followed by <code>npm run dev</code> and open port 5510 while signed in to GitHub. <a href="https://github.com/altamashabdulghaffar/Flycaro/blob/main/TESTING.md">Testing guide ↗</a></p><footer><a href="https://codespaces.new/altamashabdulghaffar/Flycaro" id="codespaces">Open GitHub Codespaces ↗</a><button id="reset">Reset test rides</button></footer><p id="status" role="status"></p>
+</main><script src="js/launcher.js"></script></body></html>
