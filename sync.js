@@ -1,0 +1,128 @@
+/* One canonical community catalog used by the Passenger App and Admin Panel.
+   Membership, messages and custom groups come from live shared data; `members` here is only the starting
+   count shown before real members join (0 = count real members only). */
+window.SSR_COMMUNITIES=Object.freeze([
+  {id:'nw1',name:'Karachi Women Commuters',short:'KWC',type:'company',city:'Karachi',members:0,verified:0,color:'#C8246E',campus:'saddar',womenOnly:1},
+  {id:'nw2',name:'Women of KU & NED',short:'WKN',type:'uni',city:'Karachi',members:0,verified:0,color:'#DB2777',campus:'ku',womenOnly:1},
+  {id:'n3',name:'Karachi University Commuters',short:'KU',type:'uni',city:'Karachi',members:0,verified:1,color:'#1D4ED8',campus:'ku',domain:'uok.edu.pk',womenOnly:1},
+  {id:'n10',name:'NED University Rides',short:'NED',type:'uni',city:'Karachi',members:0,verified:1,color:'#15803D',campus:'ku',domain:'neduet.edu.pk',womenOnly:1},
+  {id:'n2',name:'SSUET Riders',short:'SSU',type:'uni',city:'Karachi',members:0,verified:1,color:'#0E7490',campus:'gulshan',domain:'ssuet.edu.pk',womenOnly:1},
+  {id:'n9',name:'IBA Karachi Carpool',short:'IBA',type:'uni',city:'Karachi',members:0,verified:1,color:'#B91C1C',campus:'ku',domain:'iba.edu.pk',womenOnly:1},
+  {id:'n1',name:'IVS Art & Architecture',short:'IVS',type:'uni',city:'Karachi',members:0,verified:1,color:'#DB2777',campus:'clifton',domain:'ivs.edu.pk',womenOnly:1},
+  {id:'n6',name:'Bahria College Karsaz',short:'BCK',type:'college',city:'Karachi',members:0,verified:0,color:'#0F766E',campus:'pechs',womenOnly:1},
+  {id:'n8',name:'PECHS Govt College',short:'PGC',type:'college',city:'Karachi',members:0,verified:0,color:'#9333EA',campus:'pechs',womenOnly:1},
+  {id:'n4',name:'Beaconhouse Parents Network',short:'BSS',type:'school',city:'Karachi',members:0,verified:1,color:'#7C3AED',campus:'pechs',domain:'beaconhouse.net',womenOnly:1},
+  {id:'n5',name:'The City School — Bahadurabad',short:'TCS',type:'school',city:'Karachi',members:0,verified:0,color:'#EA580C',campus:'bahadurabad',womenOnly:1},
+  {id:'n7',name:'Systems Limited — Karachi',short:'SYS',type:'company',city:'Karachi',members:0,verified:1,color:'#2563EB',campus:'clifton',domain:'systemsltd.com',womenOnly:1},
+  {id:'n11',name:'10Pearls Commute Club',short:'10P',type:'company',city:'Karachi',members:0,verified:1,color:'#0891B2',campus:'pechs',domain:'10pearls.com',womenOnly:1}
+]);
+
+/* Server-authorized documents live in this tab only. */
+(()=>{
+  const SH=window.SSR_SHARED,PAX='ssr_pax_v1',ADM='ssr_admin_v1',keys=[PAX,ADM];
+  const app=!location.pathname.endsWith('admin.html');
+  const endpoint='/api/sync?v=2'+(app?'&scope=app':'');
+  const data={},base={},timers={},rev={},queue={};
+  let source,generation=0,ready=false;
+  const SY=window.SSR_SYNC={st:'connecting',at:0,refresh,flush,hasSOS:id=>!!base[PAX]?.market?.sos?.[id]};
+  window.SSR_DATA={
+    getItem:k=>data[k]??null,
+    setItem(k,v){
+      data[k]=v;
+      if(!ready||!keys.includes(k)||(!SY.admin&&!(app&&SY.uid&&k===PAX)))return;
+      if(!timers[k])timers[k]=setTimeout(()=>flush(k),180);
+    }
+  };
+  const parse=k=>JSON.parse(data[k]||'{}');
+  function changes(k,from,to){
+    const p=SH.diff(from,to);
+    if(!app)return p;
+    return p.filter(([,path])=>['market','gchat','gone'].includes(path[0])||path[0]==='users'&&path[1]===SY.uid);
+  }
+  async function api(url,body,keep){
+    const r=await fetch(url,{method:body?'POST':'GET',body:body&&JSON.stringify(body),
+      headers:body?{'content-type':'application/json','x-ssr':'1'}:{},cache:'no-store',
+      signal:AbortSignal.timeout(20000),keepalive:!!keep});
+    if(!r.ok)throw Object.assign(Error('Sync failed'),{status:r.status});
+    return r.json();
+  }
+  function apply(k,d,previous,quiet){
+    if(!quiet&&app&&k===PAX&&typeof saveT!=='undefined'&&saveT)saveNow();
+    const old=data[k],cur=parse(k),incoming=d.o[k]||{};
+    if(app&&k===PAX){
+      incoming.lang=cur.lang||localStorage.getItem('ssr_language')||null;
+      incoming.theme=cur.theme||'system';
+    }
+    const mine=previous?changes(k,previous,cur):[];
+    base[k]=incoming;rev[k]=d.kr[k];
+    data[k]=JSON.stringify(mine.length?SH.applyDiff(SH.clone(incoming),mine):incoming);
+    if(!quiet&&old!==data[k])dispatchEvent(new StorageEvent('storage',{key:k,oldValue:old,newValue:data[k]}));
+  }
+  function status(st){
+    SY.st=st;if(st==='on')SY.at=Date.now();
+    document.documentElement.classList.toggle('disconnected',st==='off');
+  }
+  function run(k,send,keep){
+    const n=generation;
+    const work=async()=>{
+      if(n!==generation||!ready)return false;
+      if(send&&!SY.admin&&!(app&&SY.uid&&k===PAX))return false;
+      let prev=base[k],body;
+      if(send){
+        const cur=parse(k),p=changes(k,prev,cur);
+        if(!p.length)return true;
+        body={k,p,uid:SY.uid};prev=cur;
+      }
+      try{
+        const d=await api(endpoint+'&k='+k,body,keep);
+        if(n!==generation)return false;
+        if(d.uid!==SY.uid||d.admin!==SY.admin){location.reload();return false}
+        status('on');apply(k,d,prev,false);return true;
+      }catch(e){
+        if(n!==generation)return false;
+        if([400,401,403,413].includes(e.status)){
+          const msg=e.status===413?'Upload too large. Use smaller images.':'Change not saved. Reloading server data.';
+          if(typeof toast==='function')toast(msg);
+          setTimeout(()=>location.reload(),1500);return false;
+        }
+        status('off');
+        setTimeout(()=>{if(n===generation)run(k,send)},3500);return false;
+      }
+    };
+    return queue[k]=(queue[k]||Promise.resolve()).then(work,work);
+  }
+  function flush(k=PAX,keep=false){clearTimeout(timers[k]);timers[k]=null;return run(k,true,keep)}
+  function listen(n){
+    if(!window.EventSource)return;
+    source=new EventSource('/api/events?'+new URLSearchParams(rev));
+    source.onmessage=e=>{
+      const {k,r}=JSON.parse(e.data);
+      if(n===generation&&keys.includes(k)&&rev[k]!==r)run(k,false);
+    };
+    source.onopen=()=>status('on');
+    source.onerror=()=>status('off');
+  }
+  async function refresh(){
+    const n=++generation;
+    ready=false;source?.close();
+    for(const k of keys){clearTimeout(timers[k]);timers[k]=null}
+    for(;;){
+      try{
+        const d=await api(endpoint);
+        if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
+        if(n!==generation)return false;
+        SY.admin=d.admin;SY.uid=d.uid;
+        for(const k of keys)apply(k,d,null,true);
+        ready=true;status('on');listen(n);return true;
+      }catch{
+        status('off');await new Promise(r=>setTimeout(r,3000));
+        if(n!==generation)return false;
+      }
+    }
+  }
+  addEventListener('pagehide',()=>keys.forEach(k=>{if(timers[k])flush(k,true)}));
+  addEventListener('offline',()=>status('off'));
+  addEventListener('online',()=>keys.forEach(k=>run(k,false)));
+  setInterval(()=>{if(ready&&!document.hidden&&(!source||source.readyState!==1||Date.now()-SY.at>60000))run(PAX,false)},5000);
+  if(location.protocol!=='file:')SY.ready=refresh();
+})();
